@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>AI Translator</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #eaf4ff;
+        color: #123;
+    }
+
+    .app {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .card {
+        width: 100%;
+        max-width: 460px;
+        background: white;
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 10px 40px rgba(0, 80, 160, 0.12);
+    }
+
+    .logo {
+        text-align: center;
+        font-size: 42px;
+        margin-bottom: 8px;
+    }
+
+    h1 {
+        text-align: center;
+        margin: 0;
+        color: #1769aa;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #6b7c93;
+        margin-bottom: 30px;
+    }
+
+    label {
+        display: block;
+        margin-top: 18px;
+        margin-bottom: 7px;
+        font-weight: bold;
+        color: #345;
+    }
+
+    input,
+    select {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #c9dff5;
+        border-radius: 12px;
+        font-size: 16px;
+        background: #f8fbff;
+    }
+
+    input:focus,
+    select:focus {
+        outline: none;
+        border-color: #4da6ff;
+    }
+
+    .language-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .language-row select {
+        flex: 1;
+    }
+
+    .arrow {
+        font-size: 24px;
+        color: #4da6ff;
+    }
+
+    button {
+        width: 100%;
+        border: none;
+        border-radius: 14px;
+        padding: 14px;
+        margin-top: 24px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        background: #4da6ff;
+        color: white;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #258be8;
+    }
+
+    .secondary {
+        background: #e1f0ff;
+        color: #1769aa;
+    }
+
+    .secondary:hover {
+        background: #cce5ff;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 28px 0;
+        color: #9aabba;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #dceafa;
+    }
+
+    .error {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #fff0f0;
+        color: #c62828;
+        display: none;
+    }
+
+    .room-section {
+        display: none;
+    }
+
+    .room-code {
+        background: #eaf4ff;
+        border-radius: 14px;
+        padding: 18px;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .room-code strong {
+        display: block;
+        font-size: 28px;
+        letter-spacing: 4px;
+        color: #1769aa;
+        margin-top: 6px;
+    }
+
+    .user-info {
+        background: #f5faff;
+        border-radius: 14px;
+        padding: 15px;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #567;
+    }
+
+    .hidden {
+        display: none;
+    }
+</style>
+```
+
+</head>
+
+<body>
+
+<div class="app">
+
+```
+<div class="card">
+
+    <div class="logo">🌎</div>
+
+    <h1>AI Translator</h1>
+
+    <p class="subtitle">
+        Talk naturally in your own language.
+    </p>
+
+
+    <!-- LOGIN -->
+
+    <div id="loginScreen">
+
+        <label for="name">
+            Your name
+        </label>
+
+        <input
+            id="name"
+            type="text"
+            placeholder="Enter your name"
+        >
+
+
+        <label>
+            Your language
+        </label>
+
+        <select id="sourceLanguage">
+
+            <option value="English">English</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Korean">Korean</option>
+            <option value="Portuguese">Portuguese</option>
+            <option value="Italian">Italian</option>
+            <option value="Russian">Russian</option>
+
+        </select>
+
+
+        <label>
+            Translate to
+        </label>
+
+        <select id="targetLanguage">
+
+            <option value="Chinese">Chinese</option>
+            <option value="English">English</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Korean">Korean</option>
+            <option value="Portuguese">Portuguese</option>
+            <option value="Italian">Italian</option>
+            <option value="Russian">Russian</option>
+
+        </select>
+
+
+        <button id="loginButton">
+            Continue
+        </button>
+
+
+        <div
+            id="loginError"
+            class="error"
+        >
+        </div>
+
+    </div>
+
+
+    <!-- ROOM -->
+
+    <div
+        id="roomScreen"
+        class="room-section"
+    >
+
+        <h2>
+            Welcome, <span id="displayName"></span> 👋
+        </h2>
+
+        <div class="user-info">
+
+            <strong>Your language:</strong>
+            <span id="displaySource"></span>
+
+            <br><br>
+
+            <strong>Translate to:</strong>
+            <span id="displayTarget"></span>
+
+        </div>
+
+
+        <button id="createRoom">
+            Create New Chat
+        </button>
+
+
+        <div class="divider">
+            OR
+        </div>
+
+
+        <label>
+            Enter room code
+        </label>
+
+        <input
+            id="roomCodeInput"
+            type="text"
+            placeholder="Example: A7K92"
+            maxlength="5"
+        >
+
+
+        <button
+            id="joinRoom"
+            class="secondary"
+        >
+            Join Chat
+        </button>
+
+
+        <div
+            id="roomError"
+            class="error"
+        >
+        </div>
+
+    </div>
+
+
+    <!-- CHAT -->
+
+    <div
+        id="chatScreen"
+        class="room-section"
+    >
+
+        <h2>
+            Conversation
+        </h2>
+
+        <div class="room-code">
+
+            Room code
+
+            <strong id="displayRoomCode">
+                -----
+            </strong>
+
+        </div>
+
+
+        <div class="user-info">
+
+            <strong>You:</strong>
+            <span id="chatUser"></span>
+
+            <br><br>
+
+            <strong>Speaking:</strong>
+            <span id="chatSource"></span>
+
+            <br><br>
+
+            <strong>Translating to:</strong>
+            <span id="chatTarget"></span>
+
+        </div>
+
+
+        <button id="startRecording">
+            🎤 Start Talking
+        </button>
+
+
+        <button
+            id="stopRecording"
+            class="secondary"
+        >
+            Stop Talking
+        </button>
+
+
+        <p id="status"></p>
+
+
+        <div id="conversation">
+        </div>
+
+
+        <button
+            id="leaveRoom"
+            class="secondary"
+        >
+            Leave Chat
+        </button>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+
+</html>
